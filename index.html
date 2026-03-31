@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Memory Allocation Simulator — First Fit, Best Fit, Worst Fit | OS Tools</title>
+  <meta name="description" content="Interactive memory allocation simulator. Visualize First Fit, Best Fit, Worst Fit, and Next Fit algorithms with step-by-step allocation, fragmentation analysis, and algorithm comparison.">
+  <meta name="author" content="Arose Niazi">
+  <meta name="keywords" content="memory allocation, first fit, best fit, worst fit, next fit, operating system, OS simulator, contiguous allocation, fragmentation">
+  <link rel="canonical" href="https://os.arose-niazi.me/memory-allocation/">
+
+  <!-- Open Graph -->
+  <meta property="og:title" content="Memory Allocation Simulator — First Fit, Best Fit, Worst Fit | OS Tools">
+  <meta property="og:description" content="Interactive simulator for contiguous memory allocation strategies with visual memory maps and fragmentation analysis.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://os.arose-niazi.me/memory-allocation/">
+  <meta property="og:site_name" content="OS Tools by Arose Niazi">
+
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Memory Allocation Simulator | OS Tools">
+  <meta name="twitter:description" content="Visualize First Fit, Best Fit, Worst Fit, and Next Fit memory allocation algorithms.">
+
+  <!-- JSON-LD -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Memory Allocation Simulator",
+    "description": "Interactive simulator for contiguous memory allocation strategies including First Fit, Best Fit, Worst Fit, and Next Fit algorithms.",
+    "url": "https://os.arose-niazi.me/memory-allocation/",
+    "applicationCategory": "EducationalApplication",
+    "operatingSystem": "Any",
+    "author": {
+      "@type": "Person",
+      "name": "Arose Niazi",
+      "url": "https://github.com/arose-niazi"
+    },
+    "isPartOf": {
+      "@type": "WebSite",
+      "name": "OS Tools",
+      "url": "https://os.arose-niazi.me/"
+    }
+  }
+  </script>
+
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <nav class="suite-nav"><a href="https://os.arose-niazi.me/">← OS Suite</a></nav>
+
+  <header class="app-header">
+    <div class="header-content">
+      <h1>
+        <svg class="header-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></svg>
+        Memory Allocation Simulator
+      </h1>
+      <p class="header-subtitle">Visualize contiguous memory allocation strategies</p>
+    </div>
+    <div class="header-actions">
+      <button id="btn-share" class="btn btn-sm btn-ghost" title="Share via URL">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+        Share
+      </button>
+      <button id="btn-theme" class="btn btn-sm btn-ghost" title="Toggle theme">
+        <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="main-layout">
+    <div class="main-content">
+      <!-- Input Section -->
+      <section class="card input-section">
+        <div class="card-header">
+          <h2>Configuration</h2>
+          <button id="btn-example" class="btn btn-sm btn-secondary">Load Example</button>
+        </div>
+
+        <div class="input-grid">
+          <!-- Memory Blocks -->
+          <div class="input-panel">
+            <h3>Memory Blocks</h3>
+            <table class="input-table" id="blocks-table">
+              <thead>
+                <tr>
+                  <th>Block ID</th>
+                  <th>Size (KB)</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+            <button id="btn-add-block" class="btn btn-sm btn-outline">+ Add Block</button>
+          </div>
+
+          <!-- Processes -->
+          <div class="input-panel">
+            <h3>Processes</h3>
+            <table class="input-table" id="processes-table">
+              <thead>
+                <tr>
+                  <th>Process ID</th>
+                  <th>Size (KB)</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+            <button id="btn-add-process" class="btn btn-sm btn-outline">+ Add Process</button>
+          </div>
+        </div>
+
+        <!-- Algorithm Selection -->
+        <div class="algo-select">
+          <div class="algo-mode-toggle">
+            <label class="toggle-label">
+              <input type="checkbox" id="compare-mode"> Compare Mode
+            </label>
+          </div>
+          <div class="algo-choices" id="algo-choices-single">
+            <label><input type="radio" name="algorithm" value="first-fit" checked> First Fit</label>
+            <label><input type="radio" name="algorithm" value="best-fit"> Best Fit</label>
+            <label><input type="radio" name="algorithm" value="worst-fit"> Worst Fit</label>
+            <label><input type="radio" name="algorithm" value="next-fit"> Next Fit</label>
+          </div>
+          <div class="algo-choices compare-choices hidden" id="algo-choices-compare">
+            <div>
+              <span class="compare-label">Algorithm A:</span>
+              <select id="algo-a">
+                <option value="first-fit">First Fit</option>
+                <option value="best-fit">Best Fit</option>
+                <option value="worst-fit">Worst Fit</option>
+                <option value="next-fit">Next Fit</option>
+              </select>
+            </div>
+            <div>
+              <span class="compare-label">Algorithm B:</span>
+              <select id="algo-b">
+                <option value="first-fit">First Fit</option>
+                <option value="best-fit" selected>Best Fit</option>
+                <option value="worst-fit">Worst Fit</option>
+                <option value="next-fit">Next Fit</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="action-row">
+          <button id="btn-simulate" class="btn btn-primary">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            Simulate
+          </button>
+          <button id="btn-reset" class="btn btn-secondary">Reset</button>
+        </div>
+        <div id="validation-msg" class="validation-msg hidden"></div>
+      </section>
+
+      <!-- Results Section -->
+      <div id="results-area"></div>
+    </div>
+
+    <!-- History Sidebar -->
+    <aside class="sidebar" id="history-sidebar">
+      <div class="sidebar-header">
+        <h3>History</h3>
+        <button id="btn-clear-history" class="btn btn-sm btn-ghost" title="Clear history">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+        </button>
+      </div>
+      <div id="history-list" class="history-list">
+        <p class="history-empty">No simulations yet</p>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="app-footer">
+    <p>Built by <a href="https://github.com/arose-niazi" target="_blank" rel="noopener">Arose Niazi</a></p>
+    <a href="https://github.com/arose-niazi" target="_blank" rel="noopener" class="github-link">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
+    </a>
+  </footer>
+
+  <div id="toast-container"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
